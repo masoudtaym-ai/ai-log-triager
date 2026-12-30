@@ -3,4 +3,4 @@ Local-LLM log triager: filters log lines, asks a local model to flag suspicious 
 
 **Why:** first-year cybersecurity student learning how AI assists SOC triage.
 
-**Status:** Day 1 — connecting to local model server.
+**Status:** Day 1: hello world — local LLM API call working
