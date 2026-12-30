@@ -10,9 +10,10 @@ Local-LLM log triager: filters log lines, asks a local model to flag suspicious 
   then 1 successful `deploy` login from 10.0.0.9.
 - **Model:** qwen4-35b (local, via Strata), prompt: "You are a SOC analyst..."
 - **Result:** The model correctly identified the repeated failures, noted the
-  deploy login was likely unrelated (different IP + account), flagged internal
-  RFC1918 addressing, and suggested follow-up grep/journalctl commands.
-
+  deploy login was likely unrelated, flagged RFC1918 internal addressing, and
+  suggested follow-up commands. Full output preserved in
+  [results/day2-triage-output.md](results/day2-triage-output.md).
+  
 ### Failures and fixes along the way
 - **FileNotFoundError despite the file existing:** `open("test.log")` resolves
   against the working directory, not the script's folder. Fix: switched to
@@ -24,3 +25,4 @@ Local-LLM log triager: filters log lines, asks a local model to flag suspicious 
   code's location.
 - The model's uncertainty ("probably unrelated") was more trustworthy than
   a confident wrong answer would have been; evaluating AI output matters
+
