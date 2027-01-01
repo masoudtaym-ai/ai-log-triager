@@ -5,7 +5,7 @@ Local-LLM log triager: reads a log file, sends the contents to a local model
 while documenting what the model gets right and wrong.
 
 **Why:** first-year cybersecurity student learning how AI assists SOC triage.
-**Status:** Day 2 — first triage test complete, output preserved.
+**Status:** Day 3 — prompt structure hardened (system/user split), dependencies documented.
 
 ## How it works
 
@@ -13,19 +13,24 @@ while documenting what the model gets right and wrong.
    so it works regardless of the working directory).
 2. Sends the log contents to a local model served by Strata at
    `http://127.0.0.1:47831/v1` (OpenAI-compatible API, no cloud, no API key).
-3. Prompt: "You are a SOC analyst. Summarize what happened in these logs and
-   flag anything suspicious."
+3. Prompt structure: a `system` message defines the analyst role, and the
+   log data goes in an untrusted `user` message — separating instructions
+   from data, which matters for prompt-injection resistance.
 4. Prints the model's analysis.
 
-**Constraints discovered:** the local GPU serves one client at a time — the
-triager and any chat interface take turns using the model (HTTP 409 if
-both try simultaneously). This mirrors capacity planning in production.
+## Run it
+
+1. Install dependencies: `pip install -r requirements.txt`
+2. Have a local OpenAI-compatible model server running (tested with Strata
+   at http://127.0.0.1:47831/v1).
+3. `python triage.py`
 
 ## Files
 
 - `triage.py` — the triager script
 - `test.log` — sample SSH log used for testing
 - `results/` — preserved model outputs from each test
+- `requirements.txt` — what is required to run
 
 ## Progress log
 
@@ -47,6 +52,19 @@ both try simultaneously). This mirrors capacity planning in production.
   script's folder. Fixed by switching to `pathlib`:
   `Path(__file__).parent.joinpath("test.log").read_text()`.
 
+### Day 3 — prompt structure hardening
+- Split the single user message into a `system` instruction and an
+  untrusted `user` data message — the standard pattern for separating
+  instructions from data, which matters for prompt-injection resistance.
+- Added `requirements.txt` and run instructions so the project can be
+  reproduced by someone else.
+- **Failure fixed:** during a `git pull --rebase`, a staged edit to
+  `triage.py` was dropped from the committed history while the working-tree
+  edit survived. Lesson: after any rebase or conflict resolution, run
+  `git status` and `git diff --staged` before concluding work is lost —
+  "up to date with origin" + "changes to be committed" means edits are
+  waiting, not gone.
+
 ## What I've learned so far
 
 - Relative paths resolve against the process's working directory, not the
@@ -55,7 +73,7 @@ both try simultaneously). This mirrors capacity planning in production.
 - The model's uncertainty ("probably unrelated") was more trustworthy than
   a confident wrong answer would have been — evaluating AI output matters
   more than trusting it.
-- Push rejected? `git pull --rebase`, resolve, push again. (First rep done.)
+- Push rejected? `git pull --rebase`, resolve, push again.
 
 ## Planned next steps
 
